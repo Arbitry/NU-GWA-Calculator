@@ -2,46 +2,97 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="NU GWA Calculator - made for you nationalians to easily calculate your GWA!">
-  <meta name="keywords" content="NU, National University, GWA, GPA, grades, calculator, online GWA calculator">
-  <link rel="stylesheet" href="style.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>NU GWA Calculator</title>
+  <meta name="description" content="NU GWA Calculator - made for you nationalians to easily calculate your GWA, see if you made Dean's List, and find out what you need in the courses you're still waiting on.">
+  <meta name="keywords" content="NU, National University, GWA, GPA, grades, calculator, online GWA calculator, Dean's List">
+  <meta name="theme-color" content="#23295E">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2323295E'/%3E%3Crect x='6' y='19' width='20' height='5' rx='2.5' fill='%23353F8E'/%3E%3Crect x='6' y='19' width='15' height='5' rx='2.5' fill='%23FFD23F'/%3E%3Ccircle cx='16' cy='11' r='4' fill='%23FFD23F'/%3E%3C/svg%3E">
+
+  <!-- Fonts load without holding up the first paint: system fonts show until they arrive. -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Inter:wght@400..700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800&family=Inter:wght@400..700&display=swap"></noscript>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
 </head>
 <body>
-  <div class="main-container">
-    <h1>NU GWA Calculator</h1>
-    <div class="scroller-container">
-      <table class="table-container">
-        <tr class="header-row-container">
-          <th>Course Name</th>
-          <th>Grades</th>
-          <th>Units</th>
-          <th></th>
-        </tr>
-        <tr class="data-row-container">
-          <td><input type="text" placeholder="Course 1" class="course-numbering-cell"></td>
-          <td><input type="text"></td>
-          <td><input type="text"></td>
-          <td><button class="delete-course-button">✕</button></td>
-        </tr>
-      </table>
-    </div>
-    <div class="buttons-container">
-      <div class="adjacent-buttons-container">
-        <button class="add-course-button">Add Course</button>
-        <button class="reset-button">⟲</button>
+  <main class="app">
+    <header class="top">
+      <div>
+        <h1>NU GWA Calculator</h1>
+        <p class="top__sub">Pick a grade for each course. Leave courses you're still waiting on as “—”.</p>
       </div>
-      <button class="calculate-button">Calculate</button>
-    </div>
-  </div>
-  <div class="modal-container">
-    <div class="modal-content">
-      <h1>GWA: 0.00</h1>
-      <p>Lorem ipsum dolor sit, amet consectetur adipisicing</p>
-      <button class="modal-close-button">Close</button>
-    </div>
-  </div>
-  <script src="script.js"></script>
+      <!-- Sound on/off. Remembered on this device. -->
+      <button class="sound" type="button" data-sound aria-pressed="true">
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor" stroke="none"/>
+          <path class="sound__on" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>
+          <path class="sound__off" d="M16.5 9.5l5 5M21.5 9.5l-5 5"/>
+        </svg>
+        <span class="sound__label">Sound</span>
+      </button>
+    </header>
+
+    <!-- The scoreboard: updates live as you pick grades. -->
+    <section class="board" aria-labelledby="board-label">
+      <div class="board__main">
+        <p class="board__label" id="board-label"><span data-so-far hidden>So far · </span>GWA</p>
+        <!-- Hidden from screen readers: the status line below reads the GWA out instead. -->
+        <p class="board__gwa is-empty" data-gwa aria-hidden="true">–.––</p>
+        <div class="board__stats">
+          <p><span data-units>0</span> units</p>
+          <p><span data-graded>0</span> graded</p>
+          <p><span data-pending>0</span> waiting</p>
+        </div>
+      </div>
+
+      <!-- Progress toward Dean's List, on a 0 to 4 scale. -->
+      <div class="meter" aria-hidden="true">
+        <div class="meter__track"><div class="meter__fill" data-fill></div></div>
+        <span class="meter__mark meter__mark--2nd"><b>3.25</b></span>
+        <span class="meter__mark meter__mark--1st"><b>3.50</b></span>
+      </div>
+
+      <p class="board__status" data-status aria-live="polite">Enter your units and pick a grade to start.</p>
+      <div class="board__target" data-target hidden></div>
+      <div class="confetti" data-confetti aria-hidden="true"></div>
+    </section>
+
+    <section aria-label="Your courses">
+      <ol class="course-list" data-list></ol>
+      <div class="actions">
+        <button class="btn btn--add" type="button" data-add>+ Add course</button>
+        <button class="btn btn--clear" type="button" data-clear>Clear all</button>
+      </div>
+    </section>
+
+    <footer class="foot">
+      <p>Your grades stay on this device: nothing is sent anywhere.</p>
+      <p>Made by ARBITRY for Nationalians. Not an official National University tool.</p>
+    </footer>
+  </main>
+
+  <!-- One course. script.js copies this for each row; it adds the grade buttons once, from its GRADES list. -->
+  <template id="course-row">
+    <li class="course">
+      <div class="course__top">
+        <input class="course__name" type="text" autocomplete="off" maxlength="40" aria-label="Course name">
+        <label class="course__units">
+          <span>Units</span>
+          <input type="text" inputmode="decimal" autocomplete="off" maxlength="4" placeholder="0">
+        </label>
+        <button class="course__del" type="button" aria-label="Remove course">✕</button>
+      </div>
+      <fieldset class="grades">
+        <legend class="sr-only">Grade</legend>
+      </fieldset>
+      <p class="course__hint" hidden>Add the units for this course so it counts.</p>
+    </li>
+  </template>
+
+  <noscript><p class="nojs">This calculator needs JavaScript turned on.</p></noscript>
 </body>
 </html>
